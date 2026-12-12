@@ -1,1 +1,18 @@
-{"name":"深空书房 · 私人 EPUB 阅读器","short_name":"深空书房","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#090e1a","theme_color":"#090e1a","lang":"zh-CN","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "深空书房 · 翻页测试",
+  "short_name": "书房测试",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e1a",
+  "theme_color": "#090e1a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
