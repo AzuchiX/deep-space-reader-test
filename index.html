@@ -30,14 +30,14 @@
 <body>
 <main class="app">
   <section id="library">
-    <header class="top"><div class="brand">DEEP SPACE · 测试版 1.3.1</div><button id="helpButton" class="iconBtn" aria-label="使用说明">?</button></header>
+    <header class="top"><div class="brand">DEEP SPACE · 测试版 1.3.2</div><button id="helpButton" class="iconBtn" aria-label="使用说明">?</button></header>
     <div class="orb"></div>
     <div class="hero"><div class="eyebrow">私人电子阅读空间</div><h1>深空书房</h1><div class="subtitle">测试书架与正式版分开保存。<br>可直接试读编号样书，或导入自己的 EPUB。</div></div>
     <div class="content"><h2>我的书架 <span class="small" id="bookCount"></span></h2><div id="books"></div>
       <div class="empty" id="uploadPanel"><div class="emoji">✦</div><h2>把一本书放进宇宙</h2><div class="subtitle">支持 EPUB · 文件仅存于当前设备的浏览器中<br>不需要注册账号，也不会上传小说到服务器</div><label class="upload" for="bookFile">＋ 选择 EPUB 文件<input id="bookFile" type="file" accept=".epub,application/epub+zip" /></label><div><button id="sample" class="smallButton">试读《星港日志》 · 检查连续编号</button></div></div>
       <div class="tip"><b>存储诊断：</b><span id="storageStatus">检查中…</span><br><button id="checkStorage" class="smallButton" type="button">点击检测保存功能</button><br><b>关于阅读进度</b><br>阅读器会自动保存书籍和阅读位置。请使用 Safari 的普通浏览模式，不要清除网站数据。为防止意外丢失，可在书架里导出进度备份。第一次打开网页需要联网加载阅读引擎。</div>
     </div>
-    <div class="footer">深空书房 v1.3.1 · 独立测试版 · 为个人合法持有的 EPUB 文件设计</div>
+    <div class="footer">深空书房 v1.3.2 · 独立测试版 · 为个人合法持有的 EPUB 文件设计</div>
   </section>
   <section id="reader" class="reader hidden" data-theme="sepia">
     <div class="readingHeader"><button id="backButton" class="iconBtn" aria-label="返回书架">‹</button><div class="readingTitle" id="readingTitle">正在阅读</div><button id="menuButton" class="iconBtn" aria-label="打开目录和设置">☰</button></div>
@@ -47,7 +47,7 @@
     <aside id="drawer" class="drawer hidden" aria-label="阅读设置与目录"><div class="drawerHead"><b>阅读控制</b><button id="closeDrawer" class="iconBtn">✕</button></div><div class="drawerBody">
       <h2>排版</h2><div class="settingsRow"><span>字号</span><div class="pillGroup"><button class="pill" id="fontSmaller">A−</button><button class="pill" id="fontLarger">A＋</button></div></div>
       <div class="settingsRow"><span>主题</span><div class="pillGroup"><button class="pill" data-theme-choice="sepia">护眼</button><button class="pill" data-theme-choice="white">白色</button><button class="pill" data-theme-choice="dark">深色</button></div></div>
-      <h2 style="margin-top:26px">高级设置</h2><div class="settingsRow"><span>手势诊断浮条（默认隐藏）</span><button class="pill" id="gestureDebugToggle" aria-pressed="false">开启调试</button></div><h2 style="margin-top:26px">阅读器更新</h2><div class="settingsRow"><span id="versionInfo">当前版本 V1.3.1 独立测试版</span><button class="pill" id="checkUpdates">检查更新</button></div><p id="updateStatus" class="small">此版本的书架与阅读进度独立保存。</p><h2 style="margin-top:26px">章节目录</h2><div id="toc">正在读取目录…</div>
+      <h2 style="margin-top:26px">高级设置</h2><div class="settingsRow"><span>手势诊断浮条（默认隐藏）</span><button class="pill" id="gestureDebugToggle" aria-pressed="false">开启调试</button></div><h2 style="margin-top:26px">阅读器更新</h2><div class="settingsRow"><span id="versionInfo">当前版本 V1.3.2 独立测试版</span><button class="pill" id="checkUpdates">检查更新</button></div><p id="updateStatus" class="small">此版本的书架与阅读进度独立保存。</p><h2 style="margin-top:26px">章节目录</h2><div id="toc">正在读取目录…</div>
     </div></aside>
   </section>
 </main>
@@ -62,8 +62,8 @@ let theme=localStorage.getItem('reader-test-theme')||'sepia';
 let savedTimer=null, toastTimer=null, locationsReady=false;
 let showGestureDebug=localStorage.getItem('reader-test-gesture-debug')==='1';
 function updateGestureDebug(){const el=$('touchDebug');if(el)el.classList.toggle('hidden',!showGestureDebug);const toggle=$('gestureDebugToggle');if(toggle){toggle.textContent=showGestureDebug?'关闭调试':'开启调试';toggle.setAttribute('aria-pressed',String(showGestureDebug));}}
-function debugTouch(message){if(!showGestureDebug)return;const el=$('touchDebug');if(el)el.textContent='V1.3.1 · '+message;}
-const readerVersion='1.3.1-test';
+function debugTouch(message){if(!showGestureDebug)return;const el=$('touchDebug');if(el)el.textContent='V1.3.2 · '+message;}
+const readerVersion='1.3.2-test';
 
 function toast(message){$('toast').textContent=message;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3400)}
 function makeId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
@@ -149,7 +149,7 @@ $('sample').onclick=async()=>{
   finally{btn.disabled=false}
 };
 // Keep the physical iframes mounted. Only flex order changes when a page wins.
-let slots=[], epoch=0, gesture=null, busy=false, frame=0;
+let slots=[], epoch=0, gesture=null, busy=false, frame=0, queuedDir=0;
 let layoutTimer, readyFrame, finishSlide, pageKey='', opening=0;
 const tick=()=>new Promise(done=>requestAnimationFrame(done));
 const width=()=>Math.max(1,$('touchShield').clientWidth);
@@ -166,7 +166,7 @@ function resetTrack(){
 function invalidate(){
   epoch++;
   cancelAnimationFrame(readyFrame);
-  gesture=null;busy=false;pageKey='';
+  gesture=null;queuedDir=0;busy=false;pageKey='';
   for(const slot of slots)slot.ready=false;
   resetTrack();
 }
@@ -337,7 +337,7 @@ function syncPage(force=false){
   if(gesture)queueDrag();
 }
 function queueDrag(){
-  if(frame)return;
+  if(frame || busy)return;
   frame=requestAnimationFrame(()=>{
     frame=0;
     if(!gesture)return;
@@ -346,12 +346,22 @@ function queueDrag(){
     $('pageTrack').style.transform='translate3d('+Math.round(distance-w)+'px,0,0)';
   });
 }
+// Match the initial slope to the finger and reach zero speed at the destination.
+// With linear time controls the y controls stay ordered even on a fast flick.
+function settleCurve(distance,v){
+  const speed=Math.max(0,Math.min(3,v));
+  const ms=Math.round(Math.max(110,Math.min(285,(115+.54*distance)/(1+.16*speed))));
+  return {ms,y:Math.min(1,speed*ms/(3*distance))};
+}
 function slide(dx,from,v){
   const track=$('pageTrack');
   cancelFrame();
   const distance=Math.abs(dx-from);
   if(distance<2 || matchMedia('(prefers-reduced-motion: reduce)').matches){paint(dx);return Promise.resolve()}
-  const ms=Math.round(Math.max(85,Math.min(205,distance/(1.55+Math.min(2,v)))));
+  const {ms,y}=settleCurve(distance,v);
+  // touchend can precede the last queued animation frame.
+  paint(from);
+  void track.offsetWidth;
   return new Promise(done=>{
     let timer;
     function finish(e){
@@ -362,12 +372,12 @@ function slide(dx,from,v){
     }
     finishSlide=finish;
     track.addEventListener('transitionend',finish);
-    track.style.transition='transform '+ms+'ms cubic-bezier(.2,.68,.28,1)';
+    track.style.transition='transform '+ms+'ms cubic-bezier(.333333,'+y+',.666667,1)';
     paint(dx);
     timer=setTimeout(finish,ms+60);
   });
 }
-async function turn(dir,from=0,v=0){
+async function turn(dir,from=0,v=0,buffered=false){
   if(!rendition || busy)return;
   busy=true;
   const gen=epoch, active=rendition;
@@ -377,6 +387,10 @@ async function turn(dir,from=0,v=0){
     const goal=dir && base && targetFor(base,dir);
     const slot=slots[1+dir];
     const verified=()=>slot.ready && matches(position(slot.r),goal);
+    if(buffered && goal && !slot.ready){
+      await slot.task;
+      if(!valid() || key(position(active))!==key(base))return;
+    }
     if(!goal){
       if(dir && !base)await active[dir>0?'next':'prev']();
       else await slide(0,from,v);
@@ -402,43 +416,70 @@ async function turn(dir,from=0,v=0){
       busy=false;
       resetTrack();
       syncPage(!!dir);
+      if(gesture?.dir)queueDrag();
+      const next=queuedDir;
+      queuedDir=0;
+      if(next && pageKey)turn(next,0,0,true);
     }
   }
 }
+// Estimate horizontal velocity across a short window. Include time spent
+// holding still and interpolate at the cutoff for sparse touch events.
+function sampleMotion(g,dx,t){
+  const points=g.points, last=points[points.length-1];
+  if(t<=last.t)last.dx=dx;
+  else points.push({dx,t});
+  const cutoff=t-85;
+  while(points.length>2 && points[1].t<=cutoff)points.shift();
+  const [a,b]=points;
+  if(!b)return 0;
+  const start=Math.max(a.t,cutoff);
+  const x=a.dx+(b.dx-a.dx)*(start-a.t)/(b.t-a.t);
+  return (dx-x)/Math.max(12,t-start);
+}
 function startTouch(e){
   if(e.touches.length!==1){cancelTouch();return}
-  if(!rendition || busy || !pageKey || !$('drawer').classList.contains('hidden'))return;
+  if(!rendition || (busy && !finishSlide) || queuedDir || !pageKey || !$('drawer').classList.contains('hidden'))return;
   const p=e.touches[0];
   for(const i of [0,2]){
     const slot=slots[i];
     if(slot.ready && !previewValid(slot))slot.ready=false;
   }
-  gesture={x:p.clientX,y:p.clientY,dx:0,dir:0,w:width(),time:performance.now(),v:0};
+  gesture={x:p.clientX,y:p.clientY,dx:0,dir:0,w:width(),points:[{dx:0,t:performance.now()}]};
 }
 function moveTouch(e){
   const g=gesture;
-  if(!g || busy || e.touches.length!==1)return;
+  if(!g || e.touches.length!==1)return;
   const p=e.touches[0],dx=p.clientX-g.x,dy=p.clientY-g.y;
   if(!g.dir){
     if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){gesture=null;return}
     if(Math.abs(dx)<6 || Math.abs(dx)<=Math.abs(dy)*1.2)return;
   }
   if(e.cancelable)e.preventDefault();
-  const now=performance.now();
-  g.v=(dx-g.dx)/Math.max(1,now-g.time);g.time=now;
   g.dx=Math.max(-g.w,Math.min(g.w,dx));g.dir=dx<0?1:-1;
+  sampleMotion(g,g.dx,performance.now());
   queueDrag();
   if(showGestureDebug)debugTouch('拖动 '+Math.round(dx)+'px · '+(slots[1+g.dir].ready?'双页预览':'等待相邻页'));
 }
-function endTouch(){
+function endTouch(e){
   const g=gesture;gesture=null;cancelFrame();
-  if(!g?.dir || busy)return;
-  const v=performance.now()-g.time<90 && g.dx*g.v>0?Math.abs(g.v):0;
-  const commit=Math.abs(g.dx)>g.w*.34 || (Math.abs(g.dx)>36 && v>.65);
-  turn(commit?g.dir:0,slots[1+g.dir].ready?g.dx:0,v);
+  if(!g?.dir)return;
+  const x=e?.changedTouches?.[0]?.clientX;
+  if(Number.isFinite(x)){
+    g.dx=Math.max(-g.w,Math.min(g.w,x-g.x));
+    g.dir=g.dx<0?1:-1;
+  }
+  const speed=sampleMotion(g,g.dx,performance.now())*Math.sign(g.dx);
+  const commit=Math.abs(g.dx)>g.w*.34 || (Math.abs(g.dx)>36 && speed>.65);
+  // Buffer at most one completed swipe. Never move a second track while
+  // the first page is settling. A held gesture resumes after slot rotation.
+  if(busy){if(commit && finishSlide)queuedDir=g.dir;return}
+  const from=slots[1+g.dir].ready?g.dx:0;
+  turn(commit?g.dir:0,from,Math.max(0,commit?speed:-speed));
 }
 function cancelTouch(){
-  if(gesture){gesture=null;resetTrack()}
+  queuedDir=0;
+  if(gesture){gesture=null;if(!busy)resetTrack()}
 }
 const shield=$('touchShield');
 shield.addEventListener('touchstart',startTouch,{passive:true});
