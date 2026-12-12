@@ -299,11 +299,32 @@ function prepare(base,dir,generation,attempt=0){
     if(gesture?.dir===dir)queueDrag();
   }).catch(e=>{if(valid())console.warn('无法准备相邻页',e)});
 }
+// Page-start CFIs may be interpreted as the end of the preceding column.
+// Correct that ambiguity only for the exact same viewport and typesetting.
+function layoutKey(){
+  return [width(),$('touchShield').clientHeight,fontSize].join('/');
+}
+async function restorePage(rec,session){
+  const hint=rec.pageHint;
+  if(!hint || hint.cfi!==rec.cfi || hint.layout!==layoutKey())return;
+  const actual=position(rendition);
+  if(!actual || actual.index!==hint.index || actual.total!==hint.total ||
+     !Number.isInteger(hint.page) || hint.page<1 || hint.page>actual.total ||
+     actual.page===hint.page)return;
+  const active=rendition;
+  const valid=()=>session===opening && active===rendition;
+  const ok=await seek(slots[1],hint,valid);
+  if(!valid())return;
+  if(!ok || position(active)?.cfi!==hint.cfi)await active.display(rec.cfi);
+  else active.reportLocation?.();
+  await tick();
+}
 function syncPage(force=false){
   if(!rendition || busy)return;
   const base=position(rendition);
   if(!base){pageKey='';return}
   currentCfi=base.cfi;
+  currentRecord.pageHint={...base,layout:layoutKey()};
   const pct=locationsReady?book.locations.percentageFromCfi(currentCfi):null;
   if(Number.isFinite(pct))currentRecord.percent=Math.max(0,Math.min(100,pct*100));
   $('readProgress').textContent='本章 '+base.page+' / '+base.total+' 页'+(Number.isFinite(pct)?' · '+Math.round(currentRecord.percent)+'%':'');
@@ -461,11 +482,13 @@ async function openBook(id){
     await rendition.display(rec.cfi||undefined);
     await tick();
     if(session!==opening)return;
+    await restorePage(rec,session);
+    if(session!==opening)return;
     busy=false;
     syncPage(true);
     $('loading').classList.add('hidden');
     buildToc();
-    active.locations.generate(1300).then(()=>{
+    active.locations.generate(rec.filename==='星港日志-连页测试.epub'?32:1300).then(()=>{
       if(session!==opening)return;
       locationsReady=true;
       if(!busy)syncPage();
@@ -523,7 +546,7 @@ async function buildToc(){const root=$('toc');root.replaceChildren();try{const n
 function showDrawer(){cancelTouch(); $('shade').classList.remove('hidden');$('drawer').classList.remove('hidden') }
 function hideDrawer(){ $('shade').classList.add('hidden');$('drawer').classList.add('hidden') }
 async function exportProgress(){const all=await getAllBooks();const data={format:'deepspace-progress',version:1,date:new Date().toISOString(),books:all.map(({filename,title,author,cfi,percent})=>({filename,title,author,cfi,percent}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='深空书房-测试进度.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-async function importProgress(file){try{const data=JSON.parse(await file.text());if(data.format!=='deepspace-progress'||!Array.isArray(data.books))throw Error('不是本阅读器的进度备份');const all=await getAllBooks();let restored=0;for(const old of data.books){const rec=all.find(r=>r.filename===old.filename&&r.title===old.title);if(rec&&typeof old.cfi==='string'){rec.cfi=old.cfi;rec.percent=Number(old.percent)||0;rec.savedAt=Date.now();await storeBook(rec);restored++}}await renderLibrary();toast(`已恢复 ${restored} 本书的进度（需先导入对应 EPUB）`)}catch(e){toast('读取进度备份失败：'+e.message)}}
+async function importProgress(file){try{const data=JSON.parse(await file.text());if(data.format!=='deepspace-progress'||!Array.isArray(data.books))throw Error('不是本阅读器的进度备份');const all=await getAllBooks();let restored=0;for(const old of data.books){const rec=all.find(r=>r.filename===old.filename&&r.title===old.title);if(rec&&typeof old.cfi==='string'){rec.cfi=old.cfi;delete rec.pageHint;rec.percent=Number(old.percent)||0;rec.savedAt=Date.now();await storeBook(rec);restored++}}await renderLibrary();toast(`已恢复 ${restored} 本书的进度（需先导入对应 EPUB）`)}catch(e){toast('读取进度备份失败：'+e.message)}}
 function showHelp(){const content='使用说明：\n\n1. 点击「选择 EPUB 文件」，从 iPhone 的「文件」中选书。\n2. 左右下角翻页，上方菜单调整字体、主题或选择章节。\n3. 进度自动保存在此设备的 Safari 网站数据中，下次打开此网页即可继续。\n4. Safari 清除网站数据、无痕浏览、卸载主屏幕网页可能造成进度丢失。\n5. 本页面不上传电子书，也不会云端同步。\n\n是否导出当前书架的阅读进度备份？';if(confirm(content))exportProgress()}
 
 // VERSION CHECK: compare a small local JSON manifest rather than treating a cache hit as "updated".
@@ -561,3 +584,4 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 </script>
 </body>
 </html>
+

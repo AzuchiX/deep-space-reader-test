@@ -1,6 +1,6 @@
 // The test and production sites have one origin. Only manage this app's cache.
 const PREFIX='dsr-test@'+self.registration.scope+'::';
-const CACHE=PREFIX+'1.3.1';
+const CACHE=PREFIX+'1.3.1-resume';
 const SHELL=['./','./index.html','./icon.svg','./manifest.webmanifest','./version.json'];
 const ENGINE=['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -32,3 +32,4 @@ self.addEventListener('fetch',e=>{
     return (await cache.match(req))||fetch(req);
   })());
 });
+
